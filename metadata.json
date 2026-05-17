@@ -1,0 +1,6 @@
+{
+  "name": "HATTRIX - Premium Headwear",
+  "description": "Premium caps and urban headwear crafted in Bangladesh for the world. Experience the ultimate in style and durability.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
