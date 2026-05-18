@@ -1,4 +1,4 @@
-import { ShoppingBag, Heart, Search, User, Menu, X, ChevronDown, Zap, Flame, Sparkles, ChevronRight, Plus, Truck, LogIn, UserPlus, Info, ShieldCheck, FileText } from 'lucide-react';
+import { ShoppingBag, Heart, Search, User, Menu, X, ChevronDown, Zap, Flame, Sparkles, ChevronRight, Plus, Truck, LogIn, UserPlus, Info, ShieldCheck, FileText, Grid } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
@@ -52,6 +52,24 @@ export default function Header() {
     return currentPath === path;
   };
 
+  const collectionsData = [
+    {
+      id: 'style',
+      label: 'STYLE WISE CAPS',
+      items: ['BASEBALL CAPS', 'DAD CAPS', 'TRUCKER CAP', 'SNAPBACK CAPS', 'BUCKET HAT']
+    },
+    {
+      id: 'series',
+      label: 'EXPLORE CAP SERIES',
+      items: ['TRULY CLASSIC', 'HIGH CROWN', 'HG CORE', 'DIGNIFIED', 'ACTI FLEX', 'HOMELAND SERIES', 'ELEGANTE ZERO', 'MISMATCH CAPS', 'DENIM FUSE', 'EDGE CAP', 'ROYAL MARK']
+    },
+    {
+      id: 'category',
+      label: 'CAPS CATEGORY',
+      items: ['STRUCTURE WISE', 'FLAT VISOR', 'BUCKET HAT', 'KIDS CAP', 'COMBO']
+    }
+  ];
+
   return (
     <>
       <header 
@@ -96,7 +114,7 @@ export default function Header() {
             <Link to="/profile" className="hidden sm:block">
               {user ? (
                 <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center overflow-hidden border border-white/20">
-                  <img src={user.photoURL || ''} alt="" className="w-full h-full object-cover" />
+                  <img referrerPolicy="no-referrer" src={user.photoURL || ''} alt="" className="w-full h-full object-cover" />
                 </div>
               ) : (
                 <div 
@@ -112,27 +130,50 @@ export default function Header() {
 
         {/* Bottom Row: Navigation Links */}
         <div className="w-full h-1/2 hidden lg:flex items-center justify-center border-t border-white/5">
-          <nav className="flex items-center gap-8">
+          <nav className="flex items-center gap-8 h-full">
             {navLinks.map((link) => {
               const active = isActive(link.path);
               return (
-                <Link 
-                  key={link.name} 
-                  to={link.path}
-                  className={cn(
-                    "text-[10px] uppercase tracking-[0.1em] font-black transition-all flex items-center gap-1.5 py-2 relative group",
-                    link.color || "text-white"
+                <div key={link.name} className="relative group/nav h-full flex items-center">
+                  <Link 
+                    to={link.path}
+                    className={cn(
+                      "text-[13px] uppercase tracking-[0.1em] font-black transition-all flex items-center gap-1.5 h-full relative group",
+                      link.color || "text-white"
+                    )}
+                  >
+                    {link.name}
+                    {link.hasDropdown && <ChevronDown className="w-3 h-3 text-white/40 group-hover:text-white transition-colors" />}
+                    {active && (
+                      <motion.div 
+                        layoutId="activeNav"
+                        className="absolute bottom-[2px] left-0 right-0 h-[2px] bg-white"
+                      />
+                    )}
+                  </Link>
+                  
+                  {link.hasDropdown && (
+                    <div className="absolute top-[calc(100%)] left-1/2 -translate-x-1/2 pt-0 opacity-0 invisible group-hover/nav:opacity-100 group-hover/nav:visible transition-all duration-300 pointer-events-none group-hover/nav:pointer-events-auto z-[200]">
+                      <div className="bg-[#f2f2f2] text-black w-max min-w-[850px] border border-black/10 shadow-2xl flex p-12 gap-16 text-left">
+                        {collectionsData.map((section) => (
+                          <div key={section.id} className="flex-1">
+                            <h3 className="text-[13px] uppercase font-black tracking-widest mb-8">{section.label}</h3>
+                            <ul className="flex flex-col gap-4">
+                              {section.items.map((item) => (
+                                <li key={item}>
+                                  <Link to={`/shop?q=${item}`} className="text-[11px] font-bold text-zinc-600 hover:text-black uppercase tracking-wider transition-colors inline-block">{item}</Link>
+                                </li>
+                              ))}
+                              <li className="mt-2">
+                                <Link to={`/shop?c=${section.id}`} className="text-[10px] font-black uppercase tracking-widest border-b border-black hover:border-transparent pb-0.5 inline-block transition-colors">See More</Link>
+                              </li>
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
-                >
-                  {link.name}
-                  {link.hasDropdown && <ChevronDown className="w-3 h-3 text-white/40 group-hover:text-white transition-colors" />}
-                  {active && (
-                    <motion.div 
-                      layoutId="activeNav"
-                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-brand-red"
-                    />
-                  )}
-                </Link>
+                </div>
               );
             })}
           </nav>
@@ -224,6 +265,12 @@ export default function Header() {
                   </div>
                   <span className="text-sm font-black uppercase tracking-wider">New Arrival!</span>
                 </Link>
+                <Link to="/shop?v=caps" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 py-3 group">
+                  <div className="w-8 h-8 rounded-lg bg-red-50 text-brand-red flex items-center justify-center group-hover:bg-brand-red group-hover:text-white transition-all">
+                    <Grid className="w-4 h-4" />
+                  </div>
+                  <span className="text-sm font-black uppercase tracking-wider text-brand-red">All Caps</span>
+                </Link>
                 <Link to="/shop?v=limited" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 py-3 group">
                   <div className="w-8 h-8 rounded-lg bg-yellow-50 text-yellow-600 flex items-center justify-center group-hover:bg-yellow-600 group-hover:text-white transition-all">
                     <Zap className="w-4 h-4" />
@@ -240,12 +287,7 @@ export default function Header() {
 
               {/* Accordion Sections */}
               <div className="px-6 py-2 border-t border-zinc-100">
-                {[
-                  { id: 'style', label: 'Style Wise Caps', items: ['Snapbacks', 'Truckers', 'Bucket Hats', 'Baseball Caps'] },
-                  { id: 'series', label: 'Explore Cap Series', items: ['Essential', 'Legacy', 'Combat', 'Neon'] },
-                  { id: 'category', label: 'Caps Category', items: ['Fashion', 'Sports', 'Custom', 'Limited'] },
-                  { id: 'collab', label: 'Collaboration', items: ['Artist Series', 'Brand Collabs', 'Special Drops'] }
-                ].map((section) => (
+                {collectionsData.map((section) => (
                   <div key={section.id} className="border-b border-zinc-50 last:border-0">
                     <button 
                       onClick={() => toggleAccordion(section.id)}
@@ -268,11 +310,18 @@ export default function Header() {
                                 key={item} 
                                 to={`/shop?q=${item}`} 
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="text-xs font-bold text-zinc-500 hover:text-black"
+                                className="text-[10px] font-bold text-zinc-500 hover:text-black uppercase tracking-wider"
                               >
                                 {item}
                               </Link>
                             ))}
+                            <Link 
+                                to={`/shop?c=${section.id}`} 
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="text-[10px] font-black text-black/60 hover:text-black uppercase tracking-widest mt-2 border-b border-black w-max pb-0.5"
+                              >
+                                See More
+                            </Link>
                           </div>
                         </motion.div>
                       )}

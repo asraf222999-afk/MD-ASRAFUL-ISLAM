@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Heart, ShoppingBag, Truck, ShieldCheck, RotateCcw, Star, Plus, Minus, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Heart, ShoppingBag, Truck, ShieldCheck, RotateCcw, Star, Plus, Minus, Loader2, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { doc, getDoc, collection, query, where, limit, getDocs } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { Product } from '../types';
 import { formatPrice, cn } from '../lib/utils';
 import ProductCard from '../components/ProductCard';
+import { MOCK_PRODUCTS } from '../constants';
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -17,41 +18,78 @@ export default function ProductDetails() {
   const { addToCart } = useCart();
   const { wishlist, toggleWishlist } = useAuth();
   
-  const [product, setProduct] = useState<Product | null>(null);
-  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [product, setProduct] = useState<Product | null>(() => {
+    return MOCK_PRODUCTS.find(p => p.id === id) || null;
+  });
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>(() => {
+    const current = MOCK_PRODUCTS.find(p => p.id === id);
+    if (!current) return [];
+    return MOCK_PRODUCTS.filter(p => p.category === current.category && p.id !== id).slice(0, 4);
+  });
+  const [loading, setLoading] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
+  const [isZoomed, setIsZoomed] = useState(false);
 
   useEffect(() => {
     if (!id) return;
     
     const fetchData = async () => {
-      setLoading(true);
       try {
         const productSnap = await getDoc(doc(db, 'products', id));
+        let productData: Product | null = null;
+
         if (productSnap.exists()) {
-          const productData = { id: productSnap.id, ...productSnap.data() } as Product;
+          productData = { id: productSnap.id, ...productSnap.data() } as Product;
+        } else {
+          // Fallback to mock data
+          const mock = MOCK_PRODUCTS.find(p => p.id === id);
+          if (mock) productData = mock;
+        }
+
+        if (productData) {
           setProduct(productData);
+          setSelectedSize(productData.sizes[0] || '');
+          setSelectedColor(productData.colors[0] || '');
           
           // Fetch related
-          const q = query(
-            collection(db, 'products'), 
-            where('category', '==', productData.category),
-            limit(5)
-          );
-          const relatedSnap = await getDocs(q);
-          setRelatedProducts(
-            relatedSnap.docs
+          try {
+            const q = query(
+              collection(db, 'products'), 
+              where('category', '==', productData.category),
+              limit(5)
+            );
+            const relatedSnap = await getDocs(q);
+            let related = relatedSnap.docs
               .map(doc => ({ id: doc.id, ...doc.data() } as Product))
-              .filter(p => p.id !== id)
-              .slice(0, 4)
-          );
+              .filter(p => p.id !== id);
+
+            if (related.length === 0) {
+              related = MOCK_PRODUCTS
+                .filter(p => p.category === productData?.category && p.id !== id);
+            }
+
+            setRelatedProducts(related.slice(0, 4));
+          } catch (err) {
+            const related = MOCK_PRODUCTS
+              .filter(p => p.category === productData?.category && p.id !== id);
+            setRelatedProducts(related.slice(0, 4));
+          }
         }
       } catch (error) {
-        handleFirestoreError(error, OperationType.GET, `products/${id}`);
+        console.error("Firestore error, falling back to mock data", error);
+        const mock = MOCK_PRODUCTS.find(p => p.id === id);
+        if (mock) {
+          setProduct(mock);
+          setSelectedSize(mock.sizes[0] || '');
+          setSelectedColor(mock.colors[0] || '');
+          const related = MOCK_PRODUCTS
+            .filter(p => p.category === mock.category && p.id !== id);
+          setRelatedProducts(related.slice(0, 4));
+        }
       }
       setLoading(false);
     };
@@ -95,7 +133,38 @@ export default function ProductDetails() {
   };
 
   return (
-    <div className="pt-32 pb-24 bg-black text-white">
+    <div className="pt-32 pb-24 bg-black text-white relative">
+      <AnimatePresence>
+        {isZoomed && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4 cursor-zoom-out"
+            onClick={() => setIsZoomed(false)}
+          >
+            <button 
+              className="absolute top-8 right-8 w-12 h-12 flex items-center justify-center bg-white/10 hover:bg-white/20 transition-colors text-white backdrop-blur-md rounded-full"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsZoomed(false);
+              }}
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <motion.img 
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              src={product.images[selectedImage]} 
+              alt={product.name}
+              className="max-w-full max-h-[90vh] object-contain pointer-events-none"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="max-w-screen-2xl mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
           {/* Image Gallery */}
@@ -106,31 +175,49 @@ export default function ProductDetails() {
                   key={idx}
                   onClick={() => setSelectedImage(idx)}
                   className={cn(
-                    "w-20 h-24 flex-shrink-0 border transition-all cursor-pointer overflow-hidden bg-zinc-900 group/thumb",
+                    "w-20 h-24 flex-shrink-0 border transition-all cursor-pointer overflow-hidden bg-zinc-900 group/thumb relative",
                     selectedImage === idx ? "border-brand-yellow scale-105 z-10" : "border-white/10"
                   )}
                 >
+                  {!loadedImages[img] && (
+                    <div className="absolute inset-0 bg-white/5 animate-pulse flex items-center justify-center">
+                      <Loader2 className="w-4 h-4 text-white/20 animate-spin" />
+                    </div>
+                  )}
                   <img 
+                    referrerPolicy="no-referrer"
+                    loading={idx === 0 ? "eager" : "lazy"}
                     src={img} 
                     alt="" 
+                    onLoad={() => setLoadedImages(prev => ({ ...prev, [img]: true }))}
                     className={cn(
                       "w-full h-full object-cover transition-all duration-500",
-                      selectedImage === idx ? "grayscale-0 opacity-100" : "grayscale opacity-40 group-hover/thumb:opacity-100 group-hover/thumb:grayscale-0"
+                      selectedImage === idx ? "grayscale-0 opacity-100" : "grayscale opacity-40 group-hover/thumb:opacity-100 group-hover/thumb:grayscale-0",
+                      loadedImages[img] ? "opacity-100" : "opacity-0"
                     )} 
                   />
                 </button>
               ))}
             </div>
             <div className="flex-grow aspect-[3/4] bg-zinc-900 border border-white/10 overflow-hidden relative group cursor-grab active:cursor-grabbing">
+              {!loadedImages[product.images[selectedImage]] && (
+                <div className="absolute inset-0 bg-white/5 animate-pulse flex items-center justify-center z-0">
+                  <Loader2 className="w-8 h-8 text-brand-yellow/50 animate-spin" />
+                </div>
+              )}
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.img 
+                  onClick={() => setIsZoomed(true)}
+                  referrerPolicy="no-referrer"
+                  loading="lazy"
                   key={selectedImage}
                   drag="x"
                   dragConstraints={{ left: 0, right: 0 }}
                   dragElastic={0.2}
                   onDragEnd={handleDragEnd}
+                  onLoad={() => setLoadedImages(prev => ({ ...prev, [product.images[selectedImage]]: true }))}
                   initial={{ opacity: 0, x: 300 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  animate={{ opacity: loadedImages[product.images[selectedImage]] ? 1 : 0, x: 0 }}
                   exit={{ opacity: 0, x: -300 }}
                   transition={{ 
                     x: { type: "spring", stiffness: 300, damping: 30 },
@@ -138,7 +225,7 @@ export default function ProductDetails() {
                   }}
                   src={product.images[selectedImage]} 
                   alt={product.name}
-                  className="w-full h-full object-cover grayscale-hover group-hover:scale-105 duration-1000 select-none pointer-events-auto"
+                  className="w-full h-full object-cover grayscale-hover group-hover:scale-105 duration-1000 select-none pointer-events-auto cursor-zoom-in"
                 />
               </AnimatePresence>
 
@@ -227,7 +314,7 @@ export default function ProductDetails() {
                       onClick={() => setSelectedColor(color)}
                       className={cn(
                         "px-6 py-3 flex items-center justify-center border text-[9px] uppercase tracking-[0.4em] transition-all font-bold",
-                        selectedColor === color ? "bg-brand-yellow text-white border-brand-yellow" : "border-white/10 hover:border-white text-white/60"
+                        selectedColor === color ? "bg-brand-yellow text-black border-brand-yellow shadow-lg" : "bg-transparent border-white/10 hover:border-white text-zinc-400 hover:text-white"
                       )}
                     >
                       {color}

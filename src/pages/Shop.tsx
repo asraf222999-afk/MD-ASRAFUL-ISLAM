@@ -10,10 +10,11 @@ import { Product } from '../types';
 import { cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { MOCK_PRODUCTS } from '../constants';
+import * as Slider from '@radix-ui/react-slider';
 
 export default function Shop() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS);
+  const [loading, setLoading] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('newest');
   const [searchQuery, setSearchQuery] = useState('');
@@ -21,6 +22,7 @@ export default function Shop() {
   const [showFilters, setShowFilters] = useState(false);
   const [searchParams] = useSearchParams();
   const filterParam = searchParams.get('v');
+  const queryParam = searchParams.get('q');
 
   // New Filters
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 10000]);
@@ -40,8 +42,13 @@ export default function Shop() {
   };
 
   useEffect(() => {
+    if (queryParam) {
+      setSearchQuery(queryParam);
+    }
+  }, [queryParam]);
+
+  useEffect(() => {
     const fetchProducts = async () => {
-      setLoading(true);
       try {
         const snap = await getDocs(collection(db, 'products'));
         let data = snap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
@@ -122,18 +129,30 @@ export default function Shop() {
     setAvailability('all');
   };
 
+  const getTitle = () => {
+    if (filterParam === 'new') return { main: 'New', sub: 'Arrivals' };
+    if (filterParam === 'caps') return { main: 'All', sub: 'Caps' };
+    if (filterParam === 'limited') return { main: 'Limited', sub: 'Edition' };
+    if (filterParam === 'top') return { main: 'Top', sub: 'Selling' };
+    return { main: 'The', sub: 'Collection' };
+  };
+
+  const title = getTitle();
+
   return (
     <div className="pt-32 pb-24 min-h-screen bg-black text-white">
       <div className="max-w-screen-2xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div>
-            <h1 className="text-5xl font-bold tracking-tighter uppercase mb-4 italic">The <span className="font-serif font-light text-zinc-500 lowercase">Collection</span></h1>
+            <h1 className="text-5xl font-bold tracking-tighter uppercase mb-4 italic">
+              {title.main} <span className="font-serif font-light text-zinc-500 lowercase">{title.sub}</span>
+            </h1>
             <p className="text-zinc-500 text-[10px] uppercase tracking-[0.3em] font-medium">Curated Gear for the Modern Nomad / {filteredProducts.length} Results</p>
           </div>
           
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="relative group/search">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+          <div className="flex flex-wrap items-center gap-4 w-full md:w-auto">
+            <div className="flex-grow md:flex-grow-0 relative group/search">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 group-focus-within/search:text-brand-yellow transition-colors" />
               <input 
                 type="text" 
                 placeholder="SEARCH INVENTORY..."
@@ -144,17 +163,17 @@ export default function Shop() {
                   setSearchQuery(e.target.value);
                   setShowSuggestions(true);
                 }}
-                className="pl-10 pr-4 py-3 bg-zinc-900 border border-white/10 text-[10px] uppercase tracking-widest w-full md:w-64 focus:border-white transition-all outline-none"
+                className="pl-12 pr-4 py-4 bg-zinc-900 border border-white/10 text-[10px] uppercase tracking-widest w-full md:w-72 focus:border-brand-yellow/50 focus:bg-zinc-800 focus:ring-1 focus:ring-brand-yellow/50 transition-all outline-none font-bold placeholder:text-zinc-600"
               />
 
               {/* Search Suggestions Dropdown */}
               <AnimatePresence>
                 {showSuggestions && searchSuggestions.length > 0 && (
                   <motion.div 
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 10 }}
-                    className="absolute top-full left-0 w-full bg-zinc-900 border border-white/10 z-50 mt-1 shadow-2xl overflow-hidden"
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    className="absolute top-full left-0 w-full bg-black border border-white/10 z-50 mt-2 shadow-2xl overflow-hidden"
                   >
                     {searchSuggestions.map((product) => (
                       <button
@@ -163,13 +182,13 @@ export default function Shop() {
                           setSearchQuery(product.name);
                           setShowSuggestions(false);
                         }}
-                        className="w-full flex items-center gap-3 p-3 hover:bg-white/5 transition-colors border-b border-white/5 last:border-0 group/item"
+                        className="w-full flex items-center gap-4 p-4 hover:bg-zinc-900 transition-colors border-b border-white/5 last:border-0 group/item"
                       >
-                        <div className="w-10 h-10 bg-black border border-white/10 overflow-hidden flex-shrink-0">
-                          <img src={product.images[0]} alt="" className="w-full h-full object-cover grayscale group-hover/item:grayscale-0 transition-all" />
+                        <div className="w-12 h-12 bg-zinc-900 border border-white/10 overflow-hidden flex-shrink-0">
+                          <img src={product.images[0]} alt="" className="w-full h-full object-cover grayscale group-hover/item:grayscale-0 transition-all duration-500" />
                         </div>
                         <div className="text-left">
-                          <div className="text-[10px] font-black uppercase tracking-widest leading-none mb-1 group-hover/item:text-brand-yellow transition-colors">{product.name}</div>
+                          <div className="text-[10px] font-black uppercase tracking-widest leading-tight mb-1 group-hover/item:text-brand-yellow transition-colors">{product.name}</div>
                           <div className="text-[8px] uppercase tracking-[0.2em] text-zinc-500">{product.category}</div>
                         </div>
                       </button>
@@ -179,17 +198,28 @@ export default function Shop() {
               </AnimatePresence>
             </div>
             
-            <div className="flex items-center gap-2 bg-zinc-900 border border-white/10 px-4 py-3 cursor-pointer hover:border-white transition-colors">
-              <span className="text-[10px] uppercase tracking-widest font-bold text-zinc-500">Sort:</span>
-              <select 
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="bg-transparent border-none text-[10px] uppercase tracking-widest font-bold outline-none cursor-pointer text-white"
+            <div className="flex gap-2">
+              <button 
+                onClick={() => setShowFilters(true)}
+                className="md:hidden flex items-center gap-2 bg-zinc-900 border border-white/10 px-5 py-4 cursor-pointer hover:border-brand-yellow hover:text-brand-yellow transition-colors text-[10px] uppercase tracking-widest font-black"
               >
-                <option value="newest" className="bg-zinc-900">New arrivals</option>
-                <option value="price-low" className="bg-zinc-900">Price low-high</option>
-                <option value="price-high" className="bg-zinc-900">Price high-low</option>
-              </select>
+                <Filter className="w-4 h-4" />
+                Filters
+              </button>
+              <div className="flex items-center gap-3 bg-zinc-900 border border-white/10 px-5 py-4 cursor-pointer hover:border-white transition-colors relative group/sort">
+                <SlidersHorizontal className="w-4 h-4 text-zinc-400 group-hover/sort:text-white transition-colors" />
+                <span className="text-[10px] uppercase tracking-widest font-black text-zinc-500 hidden sm:inline">Sort:</span>
+                <select 
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="bg-transparent border-none text-[10px] uppercase tracking-widest font-black outline-none cursor-pointer text-white appearance-none pr-4"
+                >
+                  <option value="newest" className="bg-zinc-900">New arrivals</option>
+                  <option value="price-low" className="bg-zinc-900">Price low-high</option>
+                  <option value="price-high" className="bg-zinc-900">Price high-low</option>
+                </select>
+                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-3 h-3 text-zinc-500 pointer-events-none group-hover/sort:text-white transition-colors" />
+              </div>
             </div>
           </div>
         </div>
@@ -208,49 +238,62 @@ export default function Shop() {
             </div>
 
             {/* Categories */}
-            <div className="border-b border-white/5 pb-6">
+            <div className="border border-white/5 bg-zinc-900/30 p-6 rounded-sm">
               <button 
                 onClick={() => toggleSection('categories')}
-                className="w-full flex items-center justify-between text-[11px] uppercase tracking-[0.3em] font-black italic mb-4"
+                className="w-full flex items-center justify-between text-[11px] uppercase tracking-[0.3em] font-black group/btn"
               >
                 Category
-                {openSections.categories ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                <div className="w-6 h-6 rounded-full border border-white/10 flex items-center justify-center group-hover/btn:border-brand-yellow transition-colors">
+                  {openSections.categories ? <ChevronUp className="w-3 h-3 group-hover/btn:text-brand-yellow" /> : <ChevronDown className="w-3 h-3 group-hover/btn:text-brand-yellow" />}
+                </div>
               </button>
               <AnimatePresence>
                 {openSections.categories && (
-                  <motion.ul 
+                  <motion.div 
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2 }}
-                    className="space-y-3 overflow-hidden"
+                    className="overflow-hidden"
                   >
-                    {CATEGORIES.map(cat => (
-                      <li key={cat}>
+                    <div className="pt-6 space-y-3">
+                      {CATEGORIES.map(cat => (
                         <button 
+                          key={cat}
                           onClick={() => setSelectedCategory(cat)}
-                          className={cn(
-                            "text-[10px] uppercase tracking-[0.2em] transition-all w-full text-left py-1",
-                            selectedCategory === cat ? "text-brand-yellow font-bold" : "text-white/40 hover:text-white"
-                          )}
+                          className="w-full flex items-center gap-4 group/cat text-left"
                         >
-                          {cat}
+                          <div className={cn(
+                            "w-4 h-4 border flex items-center justify-center transition-all",
+                            selectedCategory === cat ? "border-brand-yellow bg-brand-yellow" : "border-white/20 group-hover/cat:border-white/50"
+                          )}>
+                            {selectedCategory === cat && <div className="w-2 h-2 bg-black" />}
+                          </div>
+                          <span className={cn(
+                            "text-[10px] uppercase tracking-[0.2em] transition-colors font-bold",
+                            selectedCategory === cat ? "text-white" : "text-zinc-500 group-hover/cat:text-zinc-300"
+                          )}>
+                            {cat}
+                          </span>
                         </button>
-                      </li>
-                    ))}
-                  </motion.ul>
+                      ))}
+                    </div>
+                  </motion.div>
                 )}
               </AnimatePresence>
             </div>
 
             {/* Price Range */}
-            <div className="border-b border-white/5 pb-8">
+            <div className="border border-white/5 bg-zinc-900/30 p-6 rounded-sm">
               <button 
                 onClick={() => toggleSection('price')}
-                className="w-full flex items-center justify-between text-[11px] uppercase tracking-[0.3em] font-black italic mb-6"
+                className="w-full flex items-center justify-between text-[11px] uppercase tracking-[0.3em] font-black group/btn"
               >
                 Budget
-                {openSections.price ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                <div className="w-6 h-6 rounded-full border border-white/10 flex items-center justify-center group-hover/btn:border-brand-yellow transition-colors">
+                  {openSections.price ? <ChevronUp className="w-3 h-3 group-hover/btn:text-brand-yellow" /> : <ChevronDown className="w-3 h-3 group-hover/btn:text-brand-yellow" />}
+                </div>
               </button>
               <AnimatePresence>
                 {openSections.price && (
@@ -258,20 +301,28 @@ export default function Shop() {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="space-y-6 overflow-hidden"
+                    className="overflow-hidden"
                   >
-                    <input 
-                      type="range" 
-                      min="0"
-                      max="10000"
-                      step="500"
-                      value={priceRange[1]}
-                      onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value)])}
-                      className="w-full accent-brand-yellow h-1 bg-zinc-900 rounded-lg appearance-none cursor-pointer" 
-                    />
-                    <div className="flex justify-between text-[10px] font-bold tracking-widest text-zinc-500 uppercase">
-                      <span>৳{priceRange[0]}</span>
-                      <span>৳{priceRange[1]}{priceRange[1] === 10000 && '+'}</span>
+                    <div className="pt-6 space-y-6 px-1">
+                      <Slider.Root 
+                        className="relative flex items-center select-none touch-none w-full h-5"
+                        defaultValue={[0, 10000]} 
+                        value={priceRange}
+                        max={10000} 
+                        step={100} 
+                        onValueChange={(val: [number, number]) => setPriceRange(val)}
+                      >
+                        <Slider.Track className="bg-black border border-white/10 relative grow rounded-none h-1.5">
+                          <Slider.Range className="absolute bg-brand-yellow h-full" />
+                        </Slider.Track>
+                        <Slider.Thumb className="block w-4 h-4 bg-brand-yellow rounded-full cursor-grab active:cursor-grabbing border-2 border-black focus:outline-none focus:ring-1 focus:ring-brand-yellow focus:ring-offset-1 focus:ring-offset-black transition-colors" />
+                        <Slider.Thumb className="block w-4 h-4 bg-brand-yellow rounded-full cursor-grab active:cursor-grabbing border-2 border-black focus:outline-none focus:ring-1 focus:ring-brand-yellow focus:ring-offset-1 focus:ring-offset-black transition-colors" />
+                      </Slider.Root>
+                      <div className="flex justify-between items-center text-[10px] font-black tracking-widest text-zinc-500 uppercase bg-black px-4 py-3 border border-white/5">
+                        <span>৳{priceRange[0]}</span>
+                        <div className="w-4 h-[1px] bg-white/20"></div>
+                        <span>৳{priceRange[1]}{priceRange[1] === 10000 && '+'}</span>
+                      </div>
                     </div>
                   </motion.div>
                 )}
@@ -280,13 +331,15 @@ export default function Shop() {
 
             {/* Colors */}
             {availableColors.length > 0 && (
-              <div className="border-b border-white/5 pb-8">
+              <div className="border border-white/5 bg-zinc-900/30 p-6 rounded-sm">
                 <button 
                   onClick={() => toggleSection('colors')}
-                  className="w-full flex items-center justify-between text-[11px] uppercase tracking-[0.3em] font-black italic mb-6"
+                  className="w-full flex items-center justify-between text-[11px] uppercase tracking-[0.3em] font-black group/btn"
                 >
                   Colors
-                  {openSections.colors ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                  <div className="w-6 h-6 rounded-full border border-white/10 flex items-center justify-center group-hover/btn:border-brand-yellow transition-colors">
+                    {openSections.colors ? <ChevronUp className="w-3 h-3 group-hover/btn:text-brand-yellow" /> : <ChevronDown className="w-3 h-3 group-hover/btn:text-brand-yellow" />}
+                  </div>
                 </button>
                 <AnimatePresence>
                   {openSections.colors && (
@@ -294,28 +347,68 @@ export default function Shop() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      className="flex flex-wrap gap-3 overflow-hidden"
+                      className="overflow-hidden"
                     >
-                      {availableColors.map(color => (
-                        <button
-                          key={color}
-                          onClick={() => {
-                            setSelectedColors(prev => 
-                              prev.includes(color) 
-                                ? prev.filter(c => c !== color) 
-                                : [...prev, color]
-                            );
-                          }}
-                          className={cn(
-                            "px-3 py-2 text-[9px] uppercase tracking-widest border transition-all",
-                            selectedColors.includes(color)
-                              ? "bg-brand-yellow border-brand-yellow text-white"
-                              : "border-white/10 text-white/40 hover:border-white/30 hover:text-white"
-                          )}
-                        >
-                          {color}
-                        </button>
-                      ))}
+                      <div className="pt-6 grid grid-cols-2 lg:grid-cols-3 gap-2">
+                        {availableColors.map(color => {
+                          const colorMap: Record<string, string> = {
+                            'Black': '#000000',
+                            'Navy': '#1e3a8a',
+                            'Sand': '#e5e5f7',
+                            'Olive': '#4d7c0f',
+                            'Grey': '#71717a',
+                            'Black/Gold': 'linear-gradient(to right, black 50%, #ca8a04 50%)',
+                            'Charcoal': '#3f3f46',
+                            'Graphite': '#27272a',
+                            'Crimson': '#be123c',
+                            'White': '#ffffff',
+                            'Teal': '#0f766e',
+                            'Neon Blue': '#2563eb',
+                            'Yellow': '#eab308',
+                            'Stone': '#a8a29e',
+                            'Green': '#15803d',
+                            'Tan': '#d6d3d1',
+                            'Forest': '#166534',
+                            'Silver': '#d4d4d8',
+                            'Electric Blue': '#0ea5e9',
+                            'Carbon Black': '#09090b',
+                          };
+                          
+                          const backgroundStyle = colorMap[color] 
+                            ? colorMap[color].includes('gradient') 
+                              ? { background: colorMap[color] }
+                              : { backgroundColor: colorMap[color] }
+                            : { backgroundColor: '#333' };
+
+                          return (
+                            <button
+                              key={color}
+                              onClick={() => {
+                                setSelectedColors(prev => 
+                                  prev.includes(color) 
+                                    ? prev.filter(c => c !== color) 
+                                    : [...prev, color]
+                                );
+                              }}
+                              className={cn(
+                                "flex items-center gap-2 p-2 border transition-all text-left",
+                                selectedColors.includes(color)
+                                  ? "bg-zinc-800 border-white text-white"
+                                  : "bg-black border-white/10 text-zinc-500 hover:border-white/30 hover:text-zinc-300"
+                              )}
+                            >
+                              <span 
+                                className="w-4 h-4 rounded-full border border-white/20 shadow-inner block"
+                                style={backgroundStyle}
+                                aria-hidden="true"
+                              />
+                              <span className="text-[10px] uppercase font-bold tracking-wider truncate" title={color}>
+                                {color}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -323,13 +416,15 @@ export default function Shop() {
             )}
 
             {/* Availability */}
-            <div className="border-b border-white/5 pb-8">
+            <div className="border border-white/5 bg-zinc-900/30 p-6 rounded-sm">
               <button 
                 onClick={() => toggleSection('availability')}
-                className="w-full flex items-center justify-between text-[11px] uppercase tracking-[0.3em] font-black italic mb-6"
+                className="w-full flex items-center justify-between text-[11px] uppercase tracking-[0.3em] font-black group/btn"
               >
                 Inventory
-                {openSections.availability ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                <div className="w-6 h-6 rounded-full border border-white/10 flex items-center justify-center group-hover/btn:border-brand-yellow transition-colors">
+                  {openSections.availability ? <ChevronUp className="w-3 h-3 group-hover/btn:text-brand-yellow" /> : <ChevronDown className="w-3 h-3 group-hover/btn:text-brand-yellow" />}
+                </div>
               </button>
               <AnimatePresence>
                 {openSections.availability && (
@@ -337,24 +432,34 @@ export default function Shop() {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="space-y-3 overflow-hidden"
+                    className="overflow-hidden"
                   >
-                    {[
-                      { id: 'all', label: 'All Gear' },
-                      { id: 'in-stock', label: 'Ready to Ship' },
-                      { id: 'out-of-stock', label: 'Backordered' }
-                    ].map(type => (
-                      <button
-                        key={type.id}
-                        onClick={() => setAvailability(type.id as any)}
-                        className={cn(
-                          "w-full text-left text-[10px] uppercase tracking-[0.2em] transition-all",
-                          availability === type.id ? "text-brand-yellow font-bold" : "text-white/40 hover:text-white"
-                        )}
-                      >
-                        {type.label}
-                      </button>
-                    ))}
+                    <div className="pt-6 space-y-3">
+                      {[
+                        { id: 'all', label: 'All Gear' },
+                        { id: 'in-stock', label: 'Ready to Ship' },
+                        { id: 'out-of-stock', label: 'Backordered' }
+                      ].map(type => (
+                        <button
+                          key={type.id}
+                          onClick={() => setAvailability(type.id as any)}
+                          className="w-full flex items-center gap-4 group/cat text-left"
+                        >
+                          <div className={cn(
+                            "w-4 h-4 rounded-full border flex items-center justify-center transition-all",
+                            availability === type.id ? "border-brand-yellow bg-transparent" : "border-white/20 group-hover/cat:border-white/50 bg-black"
+                          )}>
+                            {availability === type.id && <div className="w-2 h-2 rounded-full bg-brand-yellow" />}
+                          </div>
+                          <span className={cn(
+                            "text-[10px] uppercase tracking-[0.2em] transition-colors font-bold",
+                            availability === type.id ? "text-white" : "text-zinc-500 group-hover/cat:text-zinc-300"
+                          )}>
+                            {type.label}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -362,8 +467,9 @@ export default function Shop() {
 
             <button 
               onClick={resetFilters}
-              className="w-full py-4 border border-white/10 text-[9px] uppercase tracking-[0.4em] font-black hover:bg-white hover:text-black transition-all"
+              className="w-full py-4 bg-zinc-900 border border-white/10 text-[9px] uppercase tracking-[0.4em] font-black text-zinc-400 hover:bg-brand-yellow hover:text-black hover:border-brand-yellow transition-all flex justify-center gap-2 items-center group/reset"
             >
+              <X className="w-3 h-3 group-hover/reset:rotate-90 transition-transform" />
               Purge Filters
             </button>
           </aside>
@@ -375,17 +481,36 @@ export default function Shop() {
                 <Loader2 className="w-8 h-8 text-brand-yellow animate-spin" />
               </div>
             ) : filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+              <motion.div 
+                initial="hidden"
+                animate="show"
+                variants={{
+                  hidden: { opacity: 0 },
+                  show: {
+                    opacity: 1,
+                    transition: { staggerChildren: 0.1 }
+                  }
+                }}
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12"
+              >
                 {filteredProducts.map((product: Product) => (
-                  <ProductCard key={product.id} product={product} />
+                  <motion.div
+                    key={product.id}
+                    variants={{
+                      hidden: { opacity: 0, y: 20 },
+                      show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+                    }}
+                  >
+                    <ProductCard product={product} />
+                  </motion.div>
                 ))}
-              </div>
+              </motion.div>
             ) : (
               <div className="py-24 text-center bg-zinc-900 border border-white/5 rounded-sm">
                 <h3 className="text-xl font-light uppercase tracking-tighter text-zinc-500 mb-6">No matches found for your search criteria.</h3>
                 <button 
                   onClick={resetFilters}
-                  className="bg-white text-black px-8 py-3 text-[10px] uppercase tracking-widest font-bold hover:bg-zinc-200 transition-all"
+                  className="bg-white text-black px-8 py-4 text-[10px] uppercase tracking-widest font-black hover:bg-brand-yellow hover:text-black transition-all"
                 >
                   Reset filters
                 </button>

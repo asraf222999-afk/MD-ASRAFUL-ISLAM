@@ -11,6 +11,7 @@ export default function Footer() {
             <Link to="/" className="text-2xl font-black tracking-tighter uppercase italic text-white flex items-center gap-2">
               <div className="w-8 h-8 bg-brand-yellow flex items-center justify-center p-1">
                 <img 
+                  referrerPolicy="no-referrer"
                   src="https://img.freepik.com/free-vector/shield-with-arrows-logo-template_23-2148943717.jpg" 
                   alt="" 
                   className="w-full h-full object-contain brightness-0"

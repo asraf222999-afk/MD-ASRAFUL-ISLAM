@@ -46,10 +46,10 @@ export default function QuickViewModal({ product, onClose }: QuickViewModalProps
 
         {/* Modal Container */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.9, y: 20 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
           className="relative w-full max-w-5xl bg-black border border-white/10 overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh]"
         >
           {/* Close Button */}
@@ -63,8 +63,10 @@ export default function QuickViewModal({ product, onClose }: QuickViewModalProps
           {/* Left Content: Image Gallery Section */}
           <div className="w-full md:w-1/2 h-[40vh] md:h-auto relative bg-zinc-900 border-r border-white/10">
             <img 
+              referrerPolicy="no-referrer"
               src={product.images[0]} 
               alt={product.name} 
+              fetchPriority="high"
               className="w-full h-full object-cover grayscale-hover duration-1000"
             />
             <div className="absolute top-6 left-6 flex flex-col gap-2">
@@ -129,7 +131,7 @@ export default function QuickViewModal({ product, onClose }: QuickViewModalProps
                       onClick={() => setSelectedColor(color)}
                       className={cn(
                         "px-4 py-2 border text-[9px] uppercase tracking-[0.3em] font-black transition-all",
-                        selectedColor === color ? "bg-brand-yellow text-white border-brand-yellow" : "border-white/10 hover:border-white text-white/60"
+                        selectedColor === color ? "bg-brand-yellow text-black border-brand-yellow shadow-lg" : "bg-transparent border-white/10 hover:border-white text-zinc-400 hover:text-white"
                       )}
                     >
                       {color}

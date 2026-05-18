@@ -18,8 +18,8 @@ const CATEGORIES_DATA = [
 ];
 
 export default function Home() {
-  const [newArrivals, setNewArrivals] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [newArrivals, setNewArrivals] = useState<Product[]>(MOCK_PRODUCTS.filter(p => !!p.isNewArrival).slice(0, 4));
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchArrivals = async () => {
@@ -45,42 +45,57 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col font-sans selection:bg-brand-yellow selection:text-black">
-      {/* Hero Section: Editorial / Magazine Layout */}
-      <section className="relative h-screen flex flex-col overflow-hidden">
+      {/* Hero Section: Cap Promotion Banner */}
+      <section className="relative h-screen flex flex-col overflow-hidden bg-black">
         {/* Background Image with Parallax-esque feel */}
         <div className="absolute inset-0 z-0">
           <motion.div 
             initial={{ scale: 1.1, opacity: 0 }}
-            animate={{ scale: 1, opacity: 0.6 }}
-            transition={{ duration: 2, ease: "easeOut" }}
-            className="w-full h-full bg-cover bg-center grayscale-hover"
-            style={{ backgroundImage: "url('https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=2000&auto=format&fit=crop')" }}
+            animate={{ scale: 1, opacity: 0.8 }}
+            transition={{ duration: 1.5, ease: "easeOut" }}
+            className="w-full h-full bg-cover lg:bg-contain bg-right lg:bg-right bg-no-repeat opacity-90"
+            style={{ 
+              backgroundImage: "url('https://images.unsplash.com/photo-1556306535-0f09a537f0a3?q=80&w=2000&auto=format&fit=crop')",
+            }}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/90 to-transparent z-10 w-full lg:w-2/3"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40 z-10"></div>
+          <div className="absolute inset-0 bg-black/20 mix-blend-overlay z-10"></div>
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 flex-grow flex flex-col justify-end pb-24 px-6 md:px-12 max-w-screen-2xl mx-auto w-full">
-          <div className="max-w-4xl">
+        <div className="relative z-20 flex-grow flex flex-col justify-center pb-24 px-6 md:px-12 max-w-screen-2xl mx-auto w-full">
+          <div className="max-w-4xl pt-20">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.5, duration: 0.8 }}
-              className="flex items-center gap-4 mb-8"
+              className="flex items-center gap-4 mb-4"
             >
               <div className="w-12 h-[1px] bg-brand-yellow"></div>
-              <span className="text-[10px] uppercase tracking-[0.6em] text-brand-yellow font-black">Collection SS/24</span>
+              <span className="text-[10px] uppercase tracking-[0.6em] text-brand-yellow font-black">Limited Time Drop</span>
             </motion.div>
 
             <motion.h1 
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 1 }}
-              className="text-[14vw] md:text-[10vw] font-black leading-[0.85] tracking-tighter uppercase mb-12 italic"
+              className="text-[14vw] md:text-[8vw] font-black leading-[0.85] tracking-tighter uppercase mb-6 italic text-white drop-shadow-2xl"
             >
-              Street <br />
-              <span className="text-brand-yellow">Culture</span>
+              STEALTH <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-yellow to-yellow-600">
+                CAP SERIES
+              </span>
             </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.9, duration: 0.8 }}
+              className="text-zinc-400 max-w-lg mb-10 text-sm md:text-base font-medium"
+            >
+              Architectural headwear designed for the modern nomad. Get early access to our most anticipated silhouettes before they're gone.
+            </motion.p>
 
             <motion.div
               initial={{ opacity: 0 }}
@@ -90,23 +105,35 @@ export default function Home() {
             >
               <Link 
                 to="/shop" 
-                className="group relative px-10 py-5 bg-white text-black overflow-hidden transition-all hover:pr-14"
+                className="group relative px-10 py-5 bg-brand-yellow text-black overflow-hidden transition-all hover:pr-14 hover:bg-white shadow-[0_0_30px_rgba(253,207,0,0.3)] hover:shadow-[0_0_40px_rgba(255,255,255,0.4)]"
               >
-                <span className="relative z-10 text-[11px] uppercase tracking-[0.3em] font-black italic">Explore Drop</span>
+                <span className="relative z-10 text-[11px] uppercase tracking-[0.3em] font-black italic">Shop The Drop</span>
                 <ArrowRight className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all w-5 h-5" />
               </Link>
               <Link 
-                to="/about" 
-                className="text-[11px] uppercase tracking-[0.3em] font-black border-b border-white/20 pb-1 hover:border-brand-yellow transition-colors italic"
+                to="/shop?v=limited" 
+                className="text-[11px] uppercase tracking-[0.3em] font-black border-b border-white/20 pb-1 hover:border-white hover:text-white text-zinc-400 transition-colors italic"
               >
-                Manifesto
+                View Exclusives
               </Link>
             </motion.div>
           </div>
         </div>
 
+        {/* Huge background text */}
+        <div className="absolute left-0 bottom-0 pointer-events-none overflow-hidden w-full select-none z-0">
+          <motion.div 
+            initial={{ y: "20%", opacity: 0 }}
+            animate={{ y: "15%", opacity: 0.03 }}
+            transition={{ delay: 1, duration: 1.5 }}
+            className="text-[25vw] font-black italic text-brand-yellow whitespace-nowrap tracking-tighter leading-none"
+          >
+            HATTRIX
+          </motion.div>
+        </div>
+
         {/* Vertical Socials Tracking */}
-        <div className="absolute right-8 bottom-24 hidden lg:flex flex-col items-center gap-12 z-20">
+        <div className="absolute right-8 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-12 z-20 mix-blend-difference">
           <div className="w-[1px] h-24 bg-white/10"></div>
           <div className="flex flex-col gap-6 text-[10px] uppercase tracking-[0.4em] font-bold text-white/40 rotate-180" style={{ writingMode: 'vertical-rl' }}>
             <a href="#" className="hover:text-brand-yellow transition-colors">Instagram</a>
@@ -149,7 +176,7 @@ export default function Home() {
                   {cat.count}
                 </span>
                 <h3 className="text-2xl font-black uppercase italic tracking-tighter mb-4 group-hover:text-white transition-colors">{cat.name}</h3>
-                <Link to="/shop" className="text-[10px] uppercase tracking-[0.4em] font-bold text-white/40 group-hover:text-white transition-colors">
+                <Link to={`/shop?q=${cat.name}`} className="text-[10px] uppercase tracking-[0.4em] font-bold text-white/40 group-hover:text-white transition-colors">
                   Investigate →
                 </Link>
               </div>
@@ -233,6 +260,7 @@ export default function Home() {
               className="aspect-[4/5] bg-zinc-900 overflow-hidden"
             >
               <img 
+                referrerPolicy="no-referrer"
                 src="https://images.unsplash.com/photo-1556306535-0f09a537f0a3?auto=format&fit=crop&q=80&w=1000" 
                 alt="Craftsmanship" 
                 className="w-full h-full object-cover grayscale opacity-50"
@@ -251,6 +279,65 @@ export default function Home() {
               Read the Code
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* Social Proof / Vault Syndicate */}
+      <section className="py-32 bg-zinc-900/30 border-y border-white/5 overflow-hidden">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="px-6 md:px-12 max-w-screen-2xl mx-auto mb-20 text-center"
+        >
+          <span className="text-[10px] uppercase tracking-[0.6em] text-brand-yellow font-black block mb-4">The Syndicate</span>
+          <h2 className="text-4xl md:text-5xl font-black tracking-tight uppercase italic">Worn by the bold.</h2>
+        </motion.div>
+
+        <div className="px-6 md:px-12 max-w-screen-2xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
+          {[
+            {
+              quote: "The Silhouette is unmatched. It's not just a cap, it's architectural headwear. The fit and finish are on another level.",
+              author: "ALEX M.",
+              handle: "@alex_moto",
+            },
+            {
+              quote: "Craftsmanship is insane. You can feel the quality in every stitch of the Stealth Snapback. It's become my daily driver.",
+              author: "SARAH J.",
+              handle: "@sarah.in.the.city",
+            },
+            {
+              quote: "Finally, gear that matches my aesthetic. HATTRIX just gets the cyberpunk vibe right while keeping it wearable over everything.",
+              author: "JAX V.",
+              handle: "@jax_visuals",
+            }
+          ].map((testimonial, i) => (
+            <motion.div 
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1 }}
+              className="bg-black border border-white/10 p-10 flex flex-col group hover:border-brand-yellow/50 transition-colors relative"
+            >
+              <div className="absolute top-6 right-8 text-6xl text-white/5 font-black opacity-50 group-hover:text-brand-yellow/10 transition-colors">"</div>
+              <div className="flex text-brand-yellow mb-8">
+                {[...Array(5)].map((_, i) => <Star key={i} className="w-4 h-4 fill-brand-yellow" />)}
+              </div>
+              <p className="text-zinc-300 text-sm italic font-medium leading-relaxed mb-12 flex-grow relative z-10">
+                "{testimonial.quote}"
+              </p>
+              <div className="pt-6 border-t border-white/10 flex items-center justify-between mt-auto">
+                <div>
+                  <div className="text-[11px] font-black uppercase tracking-[0.2em]">{testimonial.author}</div>
+                  <div className="text-[9px] uppercase tracking-[0.1em] text-zinc-500 mt-1">{testimonial.handle}</div>
+                </div>
+                <div className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center opacity-50 group-hover:opacity-100 group-hover:border-brand-yellow group-hover:text-brand-yellow transition-colors">
+                  <Instagram className="w-4 h-4" />
+                </div>
+              </div>
+            </motion.div>
+          ))}
         </div>
       </section>
 
@@ -285,10 +372,17 @@ export default function Home() {
               </div>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              {[1, 2, 3].map(i => (
-                <div key={i} className="aspect-square bg-zinc-900 overflow-hidden">
-                  <img src={`https://images.unsplash.com/photo-15${i}88850561407-ed78c282e89b?auto=format&fit=crop&q=80&w=300`} alt="" className="w-full h-full object-cover grayscale opacity-50 hover:opacity-100 hover:grayscale-0 transition-all duration-500 cursor-pointer" />
-                </div>
+              {[1, 2, 3].map((item, i) => (
+                <motion.div 
+                  key={item} 
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className="aspect-square bg-zinc-900 overflow-hidden"
+                >
+                  <img referrerPolicy="no-referrer" src={`https://images.unsplash.com/photo-15${item}88850561407-ed78c282e89b?auto=format&fit=crop&q=80&w=300`} alt="" className="w-full h-full object-cover grayscale opacity-50 hover:opacity-100 hover:grayscale-0 transition-all duration-500 cursor-pointer hover:scale-110" />
+                </motion.div>
               ))}
             </div>
           </div>

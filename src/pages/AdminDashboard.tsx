@@ -51,10 +51,11 @@ export default function AdminDashboard() {
       const ordersData = ordersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() } as Order));
       setOrders(ordersData);
     } catch (error) {
-      handleFirestoreError(error, OperationType.GET, 'products_and_orders');
       console.error("Error fetching admin data:", error);
+      // We don't throw here to ensure setLoading(false) runs
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
